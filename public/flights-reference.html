@@ -23,7 +23,7 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 </style></head><body>
 <header class="cover"><div class="brand">Leamigo · Flights API</div><h1>Client Reference</h1><p>Integration guide for flight search, booking, wallet payment, cancellation and date changes.</p><div class="meta"><span>STAGING</span><span>REST · JSON · HTTPS</span><span>Client integration guide</span></div></header>
 <main><p>This reference covers the flight routes currently mounted under <code class="inline-code">/agent/api/v1/flights</code>. In Swagger, the server base URL already ends in <code class="inline-code">/agent</code> (for example, <code class="inline-code">https://staging.leamigo.com/agent</code>), so the operation path is <code class="inline-code">/api/v1/flights/...</code>; the complete request URL is <code class="inline-code">https://staging.leamigo.com/agent/api/v1/flights/...</code>. Send the Leamigo API key in <code class="inline-code">x-api-key</code> on every request. JSON endpoints use <code class="inline-code">Content-Type: application/json</code>.</p>
-<p>The API does not currently return an <code class="inline-code">x-request-id</code> response header. Do not rely on one for request tracing.</p>
+<p>When request logging is enabled for your environment, every response includes an <code class="inline-code">x-request-id</code> header. Quote it when you contact support. See <em>Request logs</em> in the Notes section to list your own recent calls.</p>
 <p>The examples show representative response shapes from the API. Search inventory, fare rules, seat maps, optional booking fields and payment amounts vary by itinerary and account. Empty arrays and objects stand in for variable data. Error response fields can also vary by endpoint; the error below is an example, not a universal schema. Do not use the sample payment or passenger details to make a real booking.</p>
 <p>The current public flight router does not expose a fare-calendar endpoint. The examples below cover the routes currently mounted for client use.</p>
 <h2>Error response example</h2>
@@ -127,26 +127,284 @@ h2, h3, h4 { orphans: 3; widows: 3; }
   ],
   &quot;ADULT&quot;: 1, &quot;CHILD&quot;: 0, &quot;INFANT&quot;: 0, &quot;cabinClass&quot;: &quot;ECONOMY&quot;
 }</code></pre>
-<p>Example response (shortened; segment and fare details vary):</p>
+<p>The response layout depends on the route. Fares, availability and commission values vary by account and date; the examples are shortened to one itinerary per leg.</p>
+<p><strong>Domestic multicity</strong> (for example DEL–BOM–BLR): results are grouped by leg index. Key <code class="inline-code">"0"</code> holds the first leg, <code class="inline-code">"1"</code> the second, and so on. Each leg has its own fares and <code class="inline-code">offerId</code>.</p>
 <pre><code>{
   &quot;status&quot;: true,
   &quot;httpStatus&quot;: 200,
   &quot;data&quot;: {
     &quot;searchResult&quot;: {
       &quot;tripInfos&quot;: {
-        &quot;ONWARD&quot;: [{
-          &quot;sI&quot;: [
-            { &quot;id&quot;: &quot;501&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }, &quot;fN&quot;: &quot;201&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;dt&quot;: &quot;2027-02-10T06:00&quot;, &quot;at&quot;: &quot;2027-02-10T08:10&quot;, &quot;stops&quot;: 0 },
-            { &quot;id&quot;: &quot;502&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }, &quot;fN&quot;: &quot;305&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;BLR&quot; }, &quot;dt&quot;: &quot;2027-02-13T09:00&quot;, &quot;at&quot;: &quot;2027-02-13T10:45&quot;, &quot;stops&quot;: 0 },
-            { &quot;id&quot;: &quot;503&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }, &quot;fN&quot;: &quot;410&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;BLR&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;dt&quot;: &quot;2027-02-18T14:00&quot;, &quot;at&quot;: &quot;2027-02-18T16:50&quot;, &quot;stops&quot;: 0 }
-          ],
-          &quot;totalPriceList&quot;: [{ &quot;fd&quot;: { &quot;ADULT&quot;: { &quot;fC&quot;: { &quot;TF&quot;: 12500, &quot;commissionAmount&quot;: 200 }, &quot;cc&quot;: &quot;ECONOMY&quot; } }, &quot;offerId&quot;: &quot;lmg_off_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb_0&quot; }]
-        }]
+        &quot;0&quot;: [
+          {
+            &quot;sI&quot;: [
+              {
+                &quot;id&quot;: &quot;266&quot;,
+                &quot;fD&quot;: {
+                  &quot;aI&quot;: {
+                    &quot;code&quot;: &quot;6E&quot;,
+                    &quot;name&quot;: &quot;IndiGo&quot;
+                  },
+                  &quot;fN&quot;: &quot;353&quot;
+                },
+                &quot;stops&quot;: 0,
+                &quot;duration&quot;: 145,
+                &quot;da&quot;: {
+                  &quot;code&quot;: &quot;DEL&quot;,
+                  &quot;city&quot;: &quot;Delhi&quot;
+                },
+                &quot;aa&quot;: {
+                  &quot;code&quot;: &quot;BOM&quot;,
+                  &quot;city&quot;: &quot;Mumbai&quot;
+                },
+                &quot;dt&quot;: &quot;2027-01-07T03:30&quot;,
+                &quot;at&quot;: &quot;2027-01-07T05:55&quot;
+              }
+            ],
+            &quot;totalPriceList&quot;: [
+              {
+                &quot;fd&quot;: {
+                  &quot;ADULT&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 10260.72,
+                      &quot;BF&quot;: 8000,
+                      &quot;TAF&quot;: 2238.5,
+                      &quot;commissionAmount&quot;: 22.22
+                    }
+                  },
+                  &quot;CHILD&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 10260.72,
+                      &quot;BF&quot;: 8000,
+                      &quot;TAF&quot;: 2238.5,
+                      &quot;commissionAmount&quot;: 22.22
+                    }
+                  },
+                  &quot;INFANT&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 2360.72,
+                      &quot;BF&quot;: 2250,
+                      &quot;TAF&quot;: 88.5,
+                      &quot;commissionAmount&quot;: 22.22
+                    }
+                  }
+                },
+                &quot;fareIdentifier&quot;: &quot;PUBLISHED&quot;,
+                &quot;offerId&quot;: &quot;lmg_off_c5437a38-35f9-4c01-987c-68ec746fd677_0&quot;
+              }
+            ]
+          }
+        ],
+        &quot;1&quot;: [
+          {
+            &quot;sI&quot;: [
+              {
+                &quot;id&quot;: &quot;566&quot;,
+                &quot;fD&quot;: {
+                  &quot;aI&quot;: {
+                    &quot;code&quot;: &quot;6E&quot;,
+                    &quot;name&quot;: &quot;IndiGo&quot;
+                  },
+                  &quot;fN&quot;: &quot;5323&quot;
+                },
+                &quot;stops&quot;: 0,
+                &quot;duration&quot;: 110,
+                &quot;da&quot;: {
+                  &quot;code&quot;: &quot;BOM&quot;,
+                  &quot;city&quot;: &quot;Mumbai&quot;
+                },
+                &quot;aa&quot;: {
+                  &quot;code&quot;: &quot;BLR&quot;,
+                  &quot;city&quot;: &quot;Bengaluru&quot;
+                },
+                &quot;dt&quot;: &quot;2027-01-10T00:45&quot;,
+                &quot;at&quot;: &quot;2027-01-10T02:35&quot;
+              }
+            ],
+            &quot;totalPriceList&quot;: [
+              {
+                &quot;fd&quot;: {
+                  &quot;ADULT&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 5088.72,
+                      &quot;BF&quot;: 3437,
+                      &quot;TAF&quot;: 1629.5,
+                      &quot;commissionAmount&quot;: 22.22
+                    }
+                  },
+                  &quot;CHILD&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 5088.72,
+                      &quot;BF&quot;: 3437,
+                      &quot;TAF&quot;: 1629.5,
+                      &quot;commissionAmount&quot;: 22.22
+                    }
+                  },
+                  &quot;INFANT&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 2360.72,
+                      &quot;BF&quot;: 2250,
+                      &quot;TAF&quot;: 88.5,
+                      &quot;commissionAmount&quot;: 22.22
+                    }
+                  }
+                },
+                &quot;fareIdentifier&quot;: &quot;PUBLISHED&quot;,
+                &quot;offerId&quot;: &quot;lmg_off_c5437a38-35f9-4c01-987c-68ec746fd677_329&quot;
+              }
+            ]
+          }
+        ]
       }
     }
   }
 }</code></pre>
-<p>For multicity, use an <code class="inline-code">offerId</code> from the returned itinerary&#39;s <code class="inline-code">totalPriceList</code>. The response&#39;s actual segment grouping can vary; follow the itinerary and IDs returned by your search.</p>
+<p><strong>International multicity</strong> (for example DEL–DXB–BKK): results are complete itineraries under <code class="inline-code">COMBO</code>. All legs are in <code class="inline-code">sI</code> and the itinerary has a single fare list. A one-way search returns its results under <code class="inline-code">ONWARD</code>.</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;httpStatus&quot;: 200,
+  &quot;data&quot;: {
+    &quot;searchResult&quot;: {
+      &quot;tripInfos&quot;: {
+        &quot;COMBO&quot;: [
+          {
+            &quot;sI&quot;: [
+              {
+                &quot;id&quot;: &quot;739&quot;,
+                &quot;fD&quot;: {
+                  &quot;aI&quot;: {
+                    &quot;code&quot;: &quot;AI&quot;,
+                    &quot;name&quot;: &quot;Air India&quot;
+                  },
+                  &quot;fN&quot;: &quot;1720&quot;
+                },
+                &quot;stops&quot;: 0,
+                &quot;duration&quot;: 70,
+                &quot;da&quot;: {
+                  &quot;code&quot;: &quot;DEL&quot;,
+                  &quot;city&quot;: &quot;Delhi&quot;
+                },
+                &quot;aa&quot;: {
+                  &quot;code&quot;: &quot;LKO&quot;,
+                  &quot;city&quot;: &quot;Lucknow&quot;
+                },
+                &quot;dt&quot;: &quot;2027-01-07T20:30&quot;,
+                &quot;at&quot;: &quot;2027-01-07T21:40&quot;
+              },
+              {
+                &quot;id&quot;: &quot;740&quot;,
+                &quot;fD&quot;: {
+                  &quot;aI&quot;: {
+                    &quot;code&quot;: &quot;AI&quot;,
+                    &quot;name&quot;: &quot;Air India&quot;
+                  },
+                  &quot;fN&quot;: &quot;6575&quot;
+                },
+                &quot;stops&quot;: 0,
+                &quot;duration&quot;: 270,
+                &quot;da&quot;: {
+                  &quot;code&quot;: &quot;LKO&quot;,
+                  &quot;city&quot;: &quot;Lucknow&quot;
+                },
+                &quot;aa&quot;: {
+                  &quot;code&quot;: &quot;DXB&quot;,
+                  &quot;city&quot;: &quot;Dubai&quot;
+                },
+                &quot;dt&quot;: &quot;2027-01-08T01:35&quot;,
+                &quot;at&quot;: &quot;2027-01-08T04:35&quot;
+              },
+              {
+                &quot;id&quot;: &quot;741&quot;,
+                &quot;fD&quot;: {
+                  &quot;aI&quot;: {
+                    &quot;code&quot;: &quot;AI&quot;,
+                    &quot;name&quot;: &quot;Air India&quot;
+                  },
+                  &quot;fN&quot;: &quot;912&quot;
+                },
+                &quot;stops&quot;: 0,
+                &quot;duration&quot;: 205,
+                &quot;da&quot;: {
+                  &quot;code&quot;: &quot;DXB&quot;,
+                  &quot;city&quot;: &quot;Dubai&quot;
+                },
+                &quot;aa&quot;: {
+                  &quot;code&quot;: &quot;BOM&quot;,
+                  &quot;city&quot;: &quot;Mumbai&quot;
+                },
+                &quot;dt&quot;: &quot;2027-01-10T19:35&quot;,
+                &quot;at&quot;: &quot;2027-01-11T00:30&quot;
+              },
+              {
+                &quot;id&quot;: &quot;742&quot;,
+                &quot;fD&quot;: {
+                  &quot;aI&quot;: {
+                    &quot;code&quot;: &quot;AI&quot;,
+                    &quot;name&quot;: &quot;Air India&quot;
+                  },
+                  &quot;fN&quot;: &quot;2354&quot;
+                },
+                &quot;stops&quot;: 0,
+                &quot;duration&quot;: 275,
+                &quot;da&quot;: {
+                  &quot;code&quot;: &quot;BOM&quot;,
+                  &quot;city&quot;: &quot;Mumbai&quot;
+                },
+                &quot;aa&quot;: {
+                  &quot;code&quot;: &quot;BKK&quot;,
+                  &quot;city&quot;: &quot;Bangkok&quot;
+                },
+                &quot;dt&quot;: &quot;2027-01-11T07:30&quot;,
+                &quot;at&quot;: &quot;2027-01-11T13:35&quot;
+              }
+            ],
+            &quot;totalPriceList&quot;: [
+              {
+                &quot;fd&quot;: {
+                  &quot;ADULT&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 74063,
+                      &quot;BF&quot;: 26665,
+                      &quot;TAF&quot;: 47373,
+                      &quot;commissionAmount&quot;: 25
+                    }
+                  },
+                  &quot;CHILD&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 69553,
+                      &quot;BF&quot;: 22370,
+                      &quot;TAF&quot;: 47158,
+                      &quot;commissionAmount&quot;: 25
+                    }
+                  },
+                  &quot;INFANT&quot;: {
+                    &quot;fC&quot;: {
+                      &quot;TF&quot;: 3801,
+                      &quot;BF&quot;: 2620,
+                      &quot;TAF&quot;: 1156,
+                      &quot;commissionAmount&quot;: 25
+                    }
+                  }
+                },
+                &quot;fareIdentifier&quot;: &quot;PUBLISHED&quot;,
+                &quot;offerId&quot;: &quot;lmg_off_52205d9d-2300-42c3-8c71-545e980581d9_0&quot;
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}</code></pre>
+<p>Use the <code class="inline-code">offerId</code> values from <code class="inline-code">totalPriceList</code>. For domestic multicity, send one offer ID per leg, in leg order. For international multicity, send the single <code class="inline-code">COMBO</code> offer ID. Offer IDs are valid for 15 minutes.</p>
+<h4>Search limits</h4>
+<ul>
+<li>A search accepts up to 9 adults and children combined (<code class="inline-code">ADULT</code> + <code class="inline-code">CHILD</code>).</li>
+<li><code class="inline-code">INFANT</code> cannot exceed <code class="inline-code">ADULT</code>.</li>
+<li>When <code class="inline-code">routeInfos</code> is provided, it must contain 2 to 6 legs.</li>
+</ul>
+<p>If a search returns <code class="inline-code">"status": false</code> (even with HTTP 200), check the passenger counts and dates against these limits and quote the response timestamp when contacting support.</p>
+
 <h4>Next step: review the selected fare</h4>
 <ol>
 <li>Call search with the body for your trip type above.</li>
@@ -286,6 +544,8 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <li><code class="inline-code">book/details</code> reads Leamigo&#39;s saved booking record. Pending supplier status reconciliation runs in the background, so the response may not reflect a status change immediately.</li>
 <li>Treat prices and availability as time-sensitive. Review the selected offer before prebooking.</li>
 </ul>
+<h3>Request logs</h3>
+<p><code class="inline-code">GET /api/v1/flight-request-logs</code> returns your own recent flight API calls (identified by your API key, never by a query parameter). Query parameters: <code class="inline-code">status</code>, <code class="inline-code">requestId</code>, <code class="inline-code">path</code>, <code class="inline-code">limit</code> (up to 100) and <code class="inline-code">offset</code>. Request and response bodies are stored masked: only allowlisted diagnostic fields are kept, and personal information, free-text messages, query strings and headers are omitted. A SHA-256 hash and, for keys longer than four characters, the last four characters are retained. In this portal, open <em>My requests</em>.</p>
 <h3>Booking statuses and payment recovery</h3>
 <p>The <code class="inline-code">status</code> field in <code class="inline-code">book/details</code> can include:</p>
 <ul>
