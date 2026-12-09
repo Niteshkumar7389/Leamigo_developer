@@ -1,0 +1,300 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Leamigo Flights API — Client Reference</title><style>
+@page { size: A4; margin: 17mm 16mm 18mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #183047; font: 10pt/1.48 "Segoe UI", Arial, sans-serif; }
+.cover { margin: -17mm -16mm 12mm; padding: 22mm 18mm 16mm; color: white; background: #10283f; border-bottom: 5px solid #21b7a5; }
+.brand { color: #74e1d2; font-size: 9pt; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; }
+.cover h1 { margin: 11mm 0 2mm; color: white; font-size: 29pt; line-height: 1.12; }
+.cover p { max-width: 150mm; margin: 3mm 0 0; color: #d6e4ed; font-size: 12pt; }
+.cover .meta { display: flex; gap: 8mm; margin-top: 11mm; color: #b6cad8; font-size: 9pt; }
+h2 { margin: 10mm 0 4mm; padding-bottom: 2mm; color: #10283f; font-size: 17pt; border-bottom: 1.4px solid #21b7a5; break-after: avoid; }
+h3 { margin: 7mm 0 2.5mm; color: #127c78; font-size: 12pt; break-after: avoid; }
+h3 code { color: #10283f; font-size: 10.5pt; }
+h4 { margin: 5mm 0 2mm; color: #087f8c; font-size: 10.5pt; break-after: avoid; }
+p { margin: 0 0 3.2mm; }
+ul, ol { margin: 1.5mm 0 4mm; padding-left: 7mm; }
+li { margin: 1.2mm 0; padding-left: 1mm; }
+strong { color: #10283f; }
+a { color: #087f8c; text-decoration: none; }
+pre { margin: 3mm 0 5mm; padding: 4mm 4.5mm; color: #edf6fa; background: #142a3d; border-left: 3px solid #21b7a5; border-radius: 2mm; font: 8pt/1.42 Consolas, "Courier New", monospace; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+.inline-code { padding: 0.2mm 1mm; color: #087f78; background: #e8f5f3; border-radius: 1mm; font: 0.94em Consolas, monospace; }
+hr { margin: 6mm 0; border: 0; border-top: 1px solid #d9e5ec; }
+h2, h3, h4 { orphans: 3; widows: 3; }
+</style></head><body>
+<header class="cover"><div class="brand">Leamigo · Flights API</div><h1>Client Reference</h1><p>Integration guide for flight search, booking, wallet payment, cancellation and date changes.</p><div class="meta"><span>STAGING</span><span>REST · JSON · HTTPS</span><span>Client integration guide</span></div></header>
+<main><p>This reference covers the flight routes currently mounted under <code class="inline-code">/agent/api/v1/flights</code>. In Swagger, the server base URL already ends in <code class="inline-code">/agent</code> (for example, <code class="inline-code">https://staging.leamigo.com/agent</code>), so the operation path is <code class="inline-code">/api/v1/flights/...</code>; the complete request URL is <code class="inline-code">https://staging.leamigo.com/agent/api/v1/flights/...</code>. Send the Leamigo API key in <code class="inline-code">x-api-key</code> on every request. JSON endpoints use <code class="inline-code">Content-Type: application/json</code>.</p>
+<p>The API does not currently return an <code class="inline-code">x-request-id</code> response header. Do not rely on one for request tracing.</p>
+<p>The examples show representative response shapes from the API. Search inventory, fare rules, seat maps, optional booking fields and payment amounts vary by itinerary and account. Empty arrays and objects stand in for variable data. Error response fields can also vary by endpoint; the error below is an example, not a universal schema. Do not use the sample payment or passenger details to make a real booking.</p>
+<p>The current public flight router does not expose a fare-calendar endpoint. The examples below cover the routes currently mounted for client use.</p>
+<h2>Error response example</h2>
+<p>Validation errors may be returned as HTTP 422. Authentication errors use HTTP 401 or 403. A supplier operation that cannot be completed may return HTTP 502. Error fields are not identical across every endpoint; inspect the response body for the specific operation.</p>
+<pre><code>{
+  &quot;status&quot;: false,
+  &quot;message&quot;: &quot;Validation error&quot;,
+  &quot;data&quot;: [&quot;\&quot;bookingId\&quot; is required&quot;]
+}</code></pre>
+<h2>API key and reference data</h2>
+<h3><code class="inline-code">GET /api/v1/flights/verify-api-key</code></h3>
+<p>Request: no body.</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;API key verified&quot;,
+  &quot;data&quot;: {
+    &quot;service&quot;: &quot;flight&quot;,
+    &quot;agent&quot;: { &quot;id&quot;: 123456, &quot;name&quot;: &quot;Demo Travel Partner&quot;, &quot;currency&quot;: &quot;INR&quot; }
+  }
+}</code></pre>
+<h3><code class="inline-code">GET /api/v1/flights/airports/search?q=DEL</code></h3>
+<p>Request: query parameter <code class="inline-code">q</code> (airport code, city or airport name).</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Search results fetched&quot;,
+  &quot;data&quot;: [{ &quot;code&quot;: &quot;DEL&quot;, &quot;name&quot;: &quot;Delhi Indira Gandhi Intl&quot;, &quot;city&quot;: &quot;Delhi&quot;, &quot;country&quot;: &quot;India&quot;, &quot;countryCode&quot;: &quot;IN&quot;, &quot;timeZoneId&quot;: &quot;Asia/Kolkata&quot; }]
+}</code></pre>
+<h3><code class="inline-code">GET /api/v1/flights/search-airline?q=IndiGo</code></h3>
+<p>Request: query parameter <code class="inline-code">q</code> (airline name or IATA code).</p>
+<pre><code>{
+    &quot;status&quot;: true,
+    &quot;message&quot;: &quot;Search results fetched&quot;,
+    &quot;data&quot;: [{ &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }]
+}</code></pre>
+<p>The example omits the optional airline image URL because it is relative and no public media base URL is defined here. Use the airline code and name for display.</p>
+<h3><code class="inline-code">GET /api/v1/flights/master-data/nationalities</code></h3>
+<p>Request: no body.</p>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Nationalities fetched&quot;, &quot;data&quot;: [{ &quot;code&quot;: &quot;IN&quot;, &quot;name&quot;: &quot;India&quot; }] }</code></pre>
+<h2>Search and fare selection</h2>
+<h3><code class="inline-code">POST /api/v1/flights/search</code></h3>
+<p>Search returns temporary Leamigo <code class="inline-code">offerId</code> values. Complete the search, choose the itinerary and fare you want, then copy its <code class="inline-code">offerId</code> exactly into the review request shown after these examples. The response examples below show only the fields needed to identify flights and fares; the actual response includes more flight and fare details.</p>
+<h4>1. One-way search</h4>
+<p>Request body:</p>
+<pre><code>{
+  &quot;from&quot;: &quot;DEL&quot;, &quot;to&quot;: &quot;BOM&quot;, &quot;date&quot;: &quot;2027-02-10&quot;,
+  &quot;ADULT&quot;: 1, &quot;CHILD&quot;: 0, &quot;INFANT&quot;: 0, &quot;cabinClass&quot;: &quot;ECONOMY&quot;
+}</code></pre>
+<p>Example response:</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;httpStatus&quot;: 200,
+  &quot;data&quot;: {
+    &quot;searchResult&quot;: {
+      &quot;tripInfos&quot;: {
+        &quot;ONWARD&quot;: [{
+          &quot;sI&quot;: [{ &quot;id&quot;: &quot;404&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;SG&quot;, &quot;name&quot;: &quot;SpiceJet&quot; }, &quot;fN&quot;: &quot;603&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;dt&quot;: &quot;2027-02-10T05:45&quot;, &quot;at&quot;: &quot;2027-02-10T08:05&quot;, &quot;stops&quot;: 0 }],
+            &quot;totalPriceList&quot;: [{ &quot;fd&quot;: { &quot;ADULT&quot;: { &quot;fC&quot;: { &quot;TF&quot;: 4195.5, &quot;commissionAmount&quot;: 200 }, &quot;cc&quot;: &quot;ECONOMY&quot; } }, &quot;offerId&quot;: &quot;lmg_off_4db6b14d-a116-457f-9ca5-ea28d446b192_0&quot; }]
+        }]
+      }
+    }
+  }
+}</code></pre>
+<p>In this example, select a fare from the <code class="inline-code">ONWARD</code> list and copy its <code class="inline-code">totalPriceList[].offerId</code>.</p>
+<h4>2. Return search</h4>
+<p>Provide <code class="inline-code">returnDate</code>. The return leg is the reverse route, from <code class="inline-code">to</code> back to <code class="inline-code">from</code>.</p>
+<p>Request body:</p>
+<pre><code>{
+  &quot;from&quot;: &quot;DEL&quot;, &quot;to&quot;: &quot;BOM&quot;, &quot;date&quot;: &quot;2027-02-10&quot;, &quot;returnDate&quot;: &quot;2027-02-15&quot;,
+  &quot;ADULT&quot;: 1, &quot;CHILD&quot;: 0, &quot;INFANT&quot;: 0, &quot;cabinClass&quot;: &quot;ECONOMY&quot;
+}</code></pre>
+<p>Example response (shortened):</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;httpStatus&quot;: 200,
+  &quot;data&quot;: {
+    &quot;searchResult&quot;: {
+      &quot;tripInfos&quot;: {
+        &quot;ONWARD&quot;: [{
+          &quot;sI&quot;: [{ &quot;id&quot;: &quot;404&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;SG&quot;, &quot;name&quot;: &quot;SpiceJet&quot; }, &quot;fN&quot;: &quot;603&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;dt&quot;: &quot;2027-02-10T05:45&quot;, &quot;at&quot;: &quot;2027-02-10T08:05&quot;, &quot;stops&quot;: 0 }],
+          &quot;totalPriceList&quot;: [{ &quot;fd&quot;: { &quot;ADULT&quot;: { &quot;fC&quot;: { &quot;TF&quot;: 4195.5, &quot;commissionAmount&quot;: 200 }, &quot;cc&quot;: &quot;ECONOMY&quot; } }, &quot;offerId&quot;: &quot;lmg_off_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa_0&quot; }]
+        }],
+        &quot;RETURN&quot;: [{
+          &quot;sI&quot;: [{ &quot;id&quot;: &quot;405&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;SG&quot;, &quot;name&quot;: &quot;SpiceJet&quot; }, &quot;fN&quot;: &quot;604&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;dt&quot;: &quot;2027-02-15T18:00&quot;, &quot;at&quot;: &quot;2027-02-15T20:20&quot;, &quot;stops&quot;: 0 }],
+          &quot;totalPriceList&quot;: [{ &quot;fd&quot;: { &quot;ADULT&quot;: { &quot;fC&quot;: { &quot;TF&quot;: 4300, &quot;commissionAmount&quot;: 200 }, &quot;cc&quot;: &quot;ECONOMY&quot; } }, &quot;offerId&quot;: &quot;lmg_off_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa_1&quot; }]
+        }]
+      }
+    }
+  }
+}</code></pre>
+<p>Choose the onward and return fares from the same search response as required by the returned itinerary, and send the selected offer ID(s) in <code class="inline-code">offerIds</code> to review. The example IDs and fares are illustrative.</p>
+<h4>3. Multicity search</h4>
+<p>Set <code class="inline-code">tripType</code> to <code class="inline-code">multicity</code> and provide 2–6 legs in <code class="inline-code">routeInfos</code>. The top-level <code class="inline-code">from</code>, <code class="inline-code">to</code> and <code class="inline-code">date</code> are also required; set them to the first leg. Each <code class="inline-code">routeInfos</code> item contains <code class="inline-code">from</code>, <code class="inline-code">to</code> and <code class="inline-code">date</code>.</p>
+<p>Request body:</p>
+<pre><code>{
+  &quot;tripType&quot;: &quot;multicity&quot;,
+  &quot;from&quot;: &quot;DEL&quot;, &quot;to&quot;: &quot;BOM&quot;, &quot;date&quot;: &quot;2027-02-10&quot;,
+  &quot;routeInfos&quot;: [
+    { &quot;from&quot;: &quot;DEL&quot;, &quot;to&quot;: &quot;BOM&quot;, &quot;date&quot;: &quot;2027-02-10&quot; },
+    { &quot;from&quot;: &quot;BOM&quot;, &quot;to&quot;: &quot;BLR&quot;, &quot;date&quot;: &quot;2027-02-13&quot; },
+    { &quot;from&quot;: &quot;BLR&quot;, &quot;to&quot;: &quot;DEL&quot;, &quot;date&quot;: &quot;2027-02-18&quot; }
+  ],
+  &quot;ADULT&quot;: 1, &quot;CHILD&quot;: 0, &quot;INFANT&quot;: 0, &quot;cabinClass&quot;: &quot;ECONOMY&quot;
+}</code></pre>
+<p>Example response (shortened; segment and fare details vary):</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;httpStatus&quot;: 200,
+  &quot;data&quot;: {
+    &quot;searchResult&quot;: {
+      &quot;tripInfos&quot;: {
+        &quot;ONWARD&quot;: [{
+          &quot;sI&quot;: [
+            { &quot;id&quot;: &quot;501&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }, &quot;fN&quot;: &quot;201&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;dt&quot;: &quot;2027-02-10T06:00&quot;, &quot;at&quot;: &quot;2027-02-10T08:10&quot;, &quot;stops&quot;: 0 },
+            { &quot;id&quot;: &quot;502&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }, &quot;fN&quot;: &quot;305&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;BOM&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;BLR&quot; }, &quot;dt&quot;: &quot;2027-02-13T09:00&quot;, &quot;at&quot;: &quot;2027-02-13T10:45&quot;, &quot;stops&quot;: 0 },
+            { &quot;id&quot;: &quot;503&quot;, &quot;fD&quot;: { &quot;aI&quot;: { &quot;code&quot;: &quot;6E&quot;, &quot;name&quot;: &quot;IndiGo&quot; }, &quot;fN&quot;: &quot;410&quot; }, &quot;da&quot;: { &quot;code&quot;: &quot;BLR&quot; }, &quot;aa&quot;: { &quot;code&quot;: &quot;DEL&quot; }, &quot;dt&quot;: &quot;2027-02-18T14:00&quot;, &quot;at&quot;: &quot;2027-02-18T16:50&quot;, &quot;stops&quot;: 0 }
+          ],
+          &quot;totalPriceList&quot;: [{ &quot;fd&quot;: { &quot;ADULT&quot;: { &quot;fC&quot;: { &quot;TF&quot;: 12500, &quot;commissionAmount&quot;: 200 }, &quot;cc&quot;: &quot;ECONOMY&quot; } }, &quot;offerId&quot;: &quot;lmg_off_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb_0&quot; }]
+        }]
+      }
+    }
+  }
+}</code></pre>
+<p>For multicity, use an <code class="inline-code">offerId</code> from the returned itinerary&#39;s <code class="inline-code">totalPriceList</code>. The response&#39;s actual segment grouping can vary; follow the itinerary and IDs returned by your search.</p>
+<h4>Next step: review the selected fare</h4>
+<ol>
+<li>Call search with the body for your trip type above.</li>
+<li>Read the returned <code class="inline-code">data.searchResult.tripInfos</code> and choose the desired itinerary and fare.</li>
+<li>Copy its exact <code class="inline-code">offerId</code> from <code class="inline-code">totalPriceList</code>. For a multi-leg/return selection, include the selected offer ID(s) returned for that selection.</li>
+<li>Send the ID(s) in the review request:</li>
+</ol>
+<pre><code>{ &quot;offerIds&quot;: [&quot;lmg_off_4db6b14d-a116-457f-9ca5-ea28d446b192_0&quot;] }</code></pre>
+<p>Use offer IDs from a recent search only; offers are temporary and can expire or become unavailable.</p>
+<h3><code class="inline-code">POST /api/v1/flights/review</code></h3>
+<pre><code>{ &quot;offerIds&quot;: [&quot;lmg_off_4db6b14d-a116-457f-9ca5-ea28d446b192_0&quot;] }</code></pre>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Flight reviewed successfully&quot;,
+  &quot;data&quot;: {
+    &quot;review_id&quot;: &quot;1796022038212_t3m86834x&quot;,
+    &quot;booking_id&quot;: &quot;1796022038212_t3m86834x&quot;,
+    &quot;tripInfos&quot;: [],
+    &quot;pricing&quot;: { &quot;total_price&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot;, &quot;currency_symbol&quot;: &quot;₹&quot; },
+    &quot;conditions&quot;: { &quot;isBA&quot;: false },
+    &quot;session&quot;: { &quot;expires_at&quot;: &quot;2027-02-10T10:30:00.000Z&quot;, &quot;session_time_seconds&quot;: 840, &quot;remaining_seconds&quot;: 840 }
+  }
+}</code></pre>
+<p>In review responses, <code class="inline-code">conditions.isBA</code> indicates whether the itinerary allows a hold (<code class="inline-code">true</code> means hold is allowed). The public response contains <code class="inline-code">pricing.total_price</code>; it does not expose a separate <code class="inline-code">service_fee</code> field. In the sample fare, search <code class="inline-code">TF</code> and review <code class="inline-code">total_price</code> are both INR 4,195.50, so the customer-facing total is not increased by adding another fee to the search total. Search <code class="inline-code">commissionAmount</code> is attached to each passenger fare entry, not provided as an additional total to add again.</p>
+<p><code class="inline-code">review_id</code> identifies the Leamigo review session and is the value required by <code class="inline-code">/prebook</code>. <code class="inline-code">booking_id</code> is a booking reference and may have the same value as <code class="inline-code">review_id</code> in the public response. Do not assume these fields will always have different values.</p>
+<p>Review-session validity can vary. Use the returned <code class="inline-code">session.expires_at</code> and <code class="inline-code">session.remaining_seconds</code>; do not assume the sample&#39;s 840 seconds applies to every itinerary.</p>
+<h3><code class="inline-code">POST /api/v1/flights/fare-rules</code></h3>
+<p>For a reviewed itinerary:</p>
+<pre><code>{ &quot;reviewId&quot;: &quot;1796022038212_t3m86834x&quot; }</code></pre>
+<p>Alternatively, provide <code class="inline-code">offerIds</code> from search and <code class="inline-code">flowType: &quot;SEARCH&quot;</code>, or a booking <code class="inline-code">bookingId</code> with <code class="inline-code">flowType: &quot;BOOKING_DETAIL&quot;</code>.</p>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Fare rules fetched successfully&quot;,
+  &quot;data&quot;: { &quot;fare_rules&quot;: {}, &quot;fare_rules_by_trip&quot;: [{}], &quot;fare_rules_by_route&quot;: [[]] }
+}</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/seat-map</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;1796022038212_t3m86834x&quot; }</code></pre>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Seat map retrieved successfully&quot;,
+  &quot;data&quot;: { &quot;seat_session_id&quot;: &quot;seat-session-id&quot;, &quot;booking_id&quot;: &quot;1796022038212_t3m86834x&quot;, &quot;tripSeatMap&quot;: {}, &quot;session&quot;: { &quot;expires_at&quot;: &quot;2027-02-10T10:30:00.000Z&quot;, &quot;session_time_seconds&quot;: 3600 } }
+}</code></pre>
+<h2>Prebooking and payment</h2>
+<h3><code class="inline-code">POST /api/v1/flights/prebook</code></h3>
+<pre><code>{
+  &quot;review_id&quot;: &quot;1796022038212_t3m86834x&quot;,
+  &quot;travellerInfo&quot;: [{ &quot;ti&quot;: &quot;Mr&quot;, &quot;pt&quot;: &quot;ADULT&quot;, &quot;fN&quot;: &quot;Rahul&quot;, &quot;lN&quot;: &quot;Sharma&quot; }],
+  &quot;contactInfo&quot;: { &quot;emails&quot;: [&quot;ops@agency.com&quot;], &quot;contacts&quot;: [&quot;+919999999999&quot;] }
+}</code></pre>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Flight pre-booking created successfully&quot;,
+    &quot;data&quot;: { &quot;prebooking_id&quot;: 443, &quot;review_id&quot;: &quot;1796022038212_t3m86834x&quot;, &quot;booking_id&quot;: &quot;1796022038212_t3m86834x&quot;, &quot;journey_type&quot;: &quot;oneway&quot;, &quot;passengers&quot;: [], &quot;flight_details&quot;: {}, &quot;contactInfo&quot;: { &quot;emails&quot;: [&quot;ops@agency.com&quot;], &quot;contacts&quot;: [&quot;+919999999999&quot;] }, &quot;pricing&quot;: { &quot;add_ons_total&quot;: 0, &quot;total_amount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot;, &quot;currency_symbol&quot;: &quot;₹&quot; }, &quot;session&quot;: { &quot;expires_at&quot;: &quot;2027-02-10T10:30:00.000Z&quot;, &quot;session_time_seconds&quot;: 840, &quot;remaining_seconds&quot;: 840 } }
+}</code></pre>
+<p>Prebooking does not itself debit the wallet.</p>
+<p>The example prebooking session has 14 minutes (840 seconds) remaining. The exact validity depends on the review session; use the returned <code class="inline-code">expires_at</code> and <code class="inline-code">remaining_seconds</code> rather than assuming a fixed duration. The public response does not expose <code class="inline-code">base_price</code> or a separate <code class="inline-code">service_fee</code>; <code class="inline-code">total_amount</code> is the amount payable for the prebooking, including the configured commission.</p>
+<h3><code class="inline-code">POST /api/v1/flights/payment/create</code></h3>
+<pre><code>{ &quot;preBookingId&quot;: 443 }</code></pre>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Payment intent created successfully&quot;,
+  &quot;data&quot;: { &quot;pre_booking_id&quot;: 443, &quot;payment_intent_id&quot;: &quot;payment-intent-id&quot;, &quot;confirmation_path&quot;: &quot;/panel/pay/payment-intent-id&quot;, &quot;allowed_gateways&quot;: [&quot;wallet&quot;], &quot;amount_details&quot;: { &quot;total_amount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot;, &quot;currency_symbol&quot;: &quot;₹&quot; }, &quot;expires_at&quot;: &quot;2027-02-10T10:30:00.000Z&quot; }
+}</code></pre>
+<p><code class="inline-code">payment_intent_id</code> is the identifier to pass as <code class="inline-code">payment_session_id</code> in the next payment calls; no separate payment-session ID is generated. The PaymentIntent record has a 30-minute expiry, but this endpoint&#39;s <code class="inline-code">expires_at</code> is the prebooking expiry and can be earlier. Complete payment before the returned timestamp. The one-hour Redis cache lifetime is internal and is not a client validity promise.</p>
+<h3>Instant booking sequence</h3>
+<ol>
+<li>Search flights and select an <code class="inline-code">offerId</code>.</li>
+<li>Review the selected offer and retain its <code class="inline-code">review_id</code>.</li>
+<li>Prebook with that <code class="inline-code">review_id</code>; retain <code class="inline-code">prebooking_id</code>, <code class="inline-code">booking_id</code> and <code class="inline-code">session.expires_at</code>.</li>
+<li>Call <code class="inline-code">/payment/create</code> with <code class="inline-code">preBookingId</code>. It returns <code class="inline-code">payment_intent_id</code>.</li>
+<li>Optionally call <code class="inline-code">/payment/session</code> with <code class="inline-code">payment_session_id</code> set to that <code class="inline-code">payment_intent_id</code> and <code class="inline-code">type: &quot;flow&quot;</code>. This retrieves the cached booking flow data; it does not create a new ID. <code class="inline-code">type: &quot;flow&quot;</code> selects this flow-data lookup.</li>
+<li>Call <code class="inline-code">/payment/confirm</code> with the same value as <code class="inline-code">payment_session_id</code> and <code class="inline-code">payment_method: &quot;wallet&quot;</code>.</li>
+<li>Use the <code class="inline-code">booking_id</code> returned by confirmation in <code class="inline-code">/book/details</code> to retrieve the saved booking status and details.</li>
+</ol>
+<h3><code class="inline-code">POST /api/v1/flights/payment/session</code></h3>
+<pre><code>{ &quot;payment_session_id&quot;: &quot;payment-intent-id-from-payment-create&quot;, &quot;type&quot;: &quot;flow&quot; }</code></pre>
+<p><code class="inline-code">type: &quot;flow&quot;</code> returns the cached prebooking flow object in <code class="inline-code">data</code> (the same flow saved by <code class="inline-code">/payment/create</code>); it does not return a new <code class="inline-code">payment_session_id</code>.</p>
+<h3><code class="inline-code">POST /api/v1/flights/payment/confirm</code></h3>
+<pre><code>{ &quot;payment_session_id&quot;: &quot;payment-intent-id-from-payment-create&quot;, &quot;payment_method&quot;: &quot;wallet&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Booking created successfully&quot;, &quot;data&quot;: { &quot;booking_id&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;bo_id&quot;: 501, &quot;flight_booking_id&quot;: 501, &quot;payment_details&quot;: { &quot;amount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot; } } }</code></pre>
+<p>Do not blindly retry <code class="inline-code">/payment/confirm</code> after a timeout or lost response. A successful confirmation consumes the payment session. First check <code class="inline-code">/book/details</code> if you have the returned <code class="inline-code">booking_id</code>; if the confirmation response was lost and you do not have that ID, contact Leamigo support with the <code class="inline-code">prebooking_id</code> and <code class="inline-code">payment_intent_id</code> before attempting another payment.</p>
+<h3><code class="inline-code">POST /api/v1/flights/payment/pay-intent</code></h3>
+<pre><code>{ &quot;paymentIntentId&quot;: &quot;0b8f6f0e-6a2b-4b0f-9a1d-2f6f7c0e1a11&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Payment completed&quot;, &quot;data&quot;: { &quot;success&quot;: true, &quot;paymentId&quot;: &quot;payment-id&quot;, &quot;data&quot;: { &quot;booking_id&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;confirmation_path&quot;: &quot;/panel/flights/booking/LMG-FLT-BOOKING-ID&quot; }, &quot;flow&quot;: &quot;hold_confirm&quot; } }</code></pre>
+<h3>Held booking sequence</h3>
+<ol>
+<li>Create the prebooking with <code class="inline-code">/prebook</code>.</li>
+<li>Hold it with <code class="inline-code">/book/hold</code>, using the returned <code class="inline-code">prebooking_id</code> as <code class="inline-code">preBookingId</code>.</li>
+<li>Recheck the fare with <code class="inline-code">/book/validate-hold-fare</code>, using the returned Leamigo <code class="inline-code">booking_id</code> as <code class="inline-code">bookingId</code>.</li>
+<li>Call <code class="inline-code">/book/details</code> for that <code class="inline-code">bookingId</code> and read the returned <code class="inline-code">paymentIntentId</code> and <code class="inline-code">paymentAmount</code>.</li>
+<li>Pay that intent with <code class="inline-code">/payment/pay-intent</code>. For a held booking, <code class="inline-code">/payment/create</code> is not part of this flow.</li>
+</ol>
+<p>The <code class="inline-code">/book/hold</code> response&#39;s expiry field is named <code class="inline-code">hold_till</code>; <code class="inline-code">/book/details</code> uses <code class="inline-code">holdTill</code>. These are the field names currently returned by their respective endpoints. If the hold expires before payment, start again with a fresh search and booking.</p>
+<h2>Booking management</h2>
+<h3><code class="inline-code">POST /api/v1/flights/book/hold</code></h3>
+<pre><code>{ &quot;preBookingId&quot;: 443 }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Flight held successfully&quot;, &quot;data&quot;: { &quot;booking_id&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;bo_id&quot;: 501, &quot;flight_booking_id&quot;: 501, &quot;hold_till&quot;: &quot;2027-02-10T10:45:00.000Z&quot;, &quot;is_hold_time_limit_updated&quot;: false } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/validate-hold-fare</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Fare validated successfully&quot;, &quot;data&quot;: { &quot;booking_id&quot;: &quot;LMG-FLT-BOOKING-ID&quot; } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/release-hold</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Hold booking released successfully&quot;, &quot;data&quot;: { &quot;booking_id&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;pnrs&quot;: [&quot;ABC123&quot;] } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/details</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Booking details fetched from records&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;status&quot;: &quot;ON_HOLD&quot;, &quot;paymentStatus&quot;: 0, &quot;holdTill&quot;: &quot;2027-02-10T10:45:00.000Z&quot;, &quot;paymentIntentId&quot;: &quot;payment-intent-id&quot;, &quot;paymentAmount&quot;: &quot;4195.50&quot;, &quot;paymentScope&quot;: &quot;hold_confirm&quot;, &quot;pnr&quot;: &quot;ABC123&quot;, &quot;ticketNumbers&quot;: [], &quot;totalAmount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/cancellation-charges</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;type&quot;: &quot;CANCELLATION&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Cancellation charges fetched successfully&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;currency&quot;: &quot;INR&quot;, &quot;trips&quot;: [], &quot;totals&quot;: { &quot;cancellationCharges&quot;: 500, &quot;refundAmount&quot;: 3695.5 } } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/cancel</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;type&quot;: &quot;CANCELLATION&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;cancelled&quot;: true, &quot;pending&quot;: false, &quot;fullyCancelled&quot;: true, &quot;message&quot;: &quot;Booking cancelled successfully&quot;, &quot;data&quot;: { &quot;refundAmount&quot;: 3695.5, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/cancellation-status</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;cancelled&quot;: true, &quot;pending&quot;: false, &quot;message&quot;: &quot;Booking is cancelled&quot; }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/addons</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Add-on options fetched successfully&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;seats&quot;: [], &quot;meals&quot;: [], &quot;baggage&quot;: [], &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/addons/submit</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;selections&quot;: [{ &quot;segmentId&quot;: &quot;404&quot;, &quot;travellerId&quot;: &quot;PAX_1&quot;, &quot;seatCode&quot;: &quot;12A&quot; }] }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Add-on payment intent created&quot;, &quot;data&quot;: { &quot;intentId&quot;: &quot;payment-intent-id&quot;, &quot;allowedGateways&quot;: [&quot;wallet&quot;], &quot;totalAmount&quot;: 450, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<h2>Date changes (reissue)</h2>
+<h3><code class="inline-code">POST /api/v1/flights/book/reissue/search</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;tripIndex&quot;: 0, &quot;newDate&quot;: &quot;2027-02-12&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Date-change options fetched successfully&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;searchResult&quot;: { &quot;tripInfos&quot;: { &quot;ONWARD&quot;: [] } }, &quot;currency&quot;: &quot;INR&quot;, &quot;currency_symbol&quot;: &quot;₹&quot; } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/reissue/review</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;priceId&quot;: &quot;new-fare-id&quot;, &quot;tripIndex&quot;: 0 }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Date-change option reviewed successfully&quot;, &quot;data&quot;: { &quot;reissueSessionId&quot;: &quot;reissue-session-id&quot;, &quot;totalAmount&quot;: 1200, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<h3><code class="inline-code">POST /api/v1/flights/book/reissue/submit</code></h3>
+<pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;reissueSessionId&quot;: &quot;reissue-session-id&quot; }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Date-change payment intent created&quot;, &quot;data&quot;: { &quot;intentId&quot;: &quot;payment-intent-id&quot;, &quot;allowedGateways&quot;: [&quot;wallet&quot;], &quot;totalAmount&quot;: 1200, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<h2>Notes</h2>
+<ul>
+<li>All POST paths above require a JSON request body unless marked otherwise.</li>
+<li>The API key belongs to a Leamigo agent account. The account must be active and have the required wallet balance for payable operations.</li>
+<li><code class="inline-code">bookingId</code>, <code class="inline-code">review_id</code>, <code class="inline-code">offerIds</code> and payment identifiers are values returned by earlier API calls; use those values rather than the illustrative strings above.</li>
+<li><code class="inline-code">book/details</code> reads Leamigo&#39;s saved booking record. Pending supplier status reconciliation runs in the background, so the response may not reflect a status change immediately.</li>
+<li>Treat prices and availability as time-sensitive. Review the selected offer before prebooking.</li>
+</ul>
+<h3>Booking statuses and payment recovery</h3>
+<p>The <code class="inline-code">status</code> field in <code class="inline-code">book/details</code> can include:</p>
+<ul>
+<li><code class="inline-code">PENDING</code>: booking/ticketing is still processing; check <code class="inline-code">book/details</code> again before taking further action.</li>
+<li><code class="inline-code">ON_HOLD</code>: a held booking is awaiting confirmation; validate the fare, check details for <code class="inline-code">paymentIntentId</code>, then pay with <code class="inline-code">/payment/pay-intent</code> before <code class="inline-code">holdTill</code>.</li>
+<li><code class="inline-code">CONFIRMED</code>: booking is confirmed.</li>
+<li><code class="inline-code">UNCONFIRMED</code>: the hold was released; start a fresh search and booking if the traveller still wants to proceed.</li>
+<li><code class="inline-code">FAILED</code>: booking failed; check details and payment state before starting a new attempt.</li>
+<li><code class="inline-code">CANCELLED</code>: booking was fully cancelled.</li>
+<li><code class="inline-code">PARTIALLY_CANCELLED</code>: only part of the booking was cancelled.</li>
+</ul>
+<p><code class="inline-code">/payment/confirm</code> is not documented as an idempotent operation. Do not retry it blindly after an uncertain result; use the recovery steps above.</p></main></body></html>
