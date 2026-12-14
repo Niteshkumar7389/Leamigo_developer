@@ -61,7 +61,9 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <p>The example omits the optional airline image URL because it is relative and no public media base URL is defined here. Use the airline code and name for display.</p>
 <h3><code class="inline-code">GET /api/v1/flights/master-data/nationalities</code></h3>
 <p>Request: no body.</p>
-<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Nationalities fetched&quot;, &quot;data&quot;: [{ &quot;code&quot;: &quot;IN&quot;, &quot;name&quot;: &quot;India&quot; }] }</code></pre>
+<p>Optional query parameters: <code class="inline-code">search</code>, <code class="inline-code">sort_by</code> (<code class="inline-code">nationality_name</code>, <code class="inline-code">country_name</code>, or <code class="inline-code">iso_code</code>), <code class="inline-code">sort_order</code>, <code class="inline-code">page</code>, <code class="inline-code">limit</code> (maximum 300), and <code class="inline-code">language</code>.</p>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Nationalities fetched&quot;, &quot;data&quot;: { &quot;items&quot;: [{ &quot;id&quot;: 1, &quot;nationality_name&quot;: &quot;Indian&quot;, &quot;country_name&quot;: &quot;India&quot;, &quot;iso_code&quot;: &quot;IN&quot;, &quot;iso_code_3&quot;: &quot;IND&quot;, &quot;dial_code&quot;: &quot;+91&quot; }], &quot;meta&quot;: {} } }</code></pre>
+<p>Use <code class="inline-code">data.items</code> for the current page. The response includes pagination metadata in <code class="inline-code">data.meta</code>; item fields may include additional country and dialing-code attributes.</p>
 <h2>Search and fare selection</h2>
 <h3><code class="inline-code">POST /api/v1/flights/search</code></h3>
 <p>Search returns temporary Leamigo <code class="inline-code">offerId</code> values. Complete the search, choose the itinerary and fare you want, then copy its <code class="inline-code">offerId</code> exactly into the review request shown after these examples. The response examples below show only the fields needed to identify flights and fares; the actual response includes more flight and fare details.</p>
@@ -114,6 +116,7 @@ h2, h3, h4 { orphans: 3; widows: 3; }
   }
 }</code></pre>
 <p>Choose the onward and return fares from the same search response as required by the returned itinerary, and send the selected offer ID(s) in <code class="inline-code">offerIds</code> to review. The example IDs and fares are illustrative.</p>
+<p>Domestic return responses use separate <code class="inline-code">ONWARD</code> and <code class="inline-code">RETURN</code> lists. International return responses may be grouped as complete itineraries under <code class="inline-code">COMBO</code>; select the matching itinerary and use its returned offer ID(s) for review.</p>
 <h4>3. Multicity search</h4>
 <p>Set <code class="inline-code">tripType</code> to <code class="inline-code">multicity</code> and provide 2–6 legs in <code class="inline-code">routeInfos</code>. The top-level <code class="inline-code">from</code>, <code class="inline-code">to</code> and <code class="inline-code">date</code> are also required; set them to the first leg. Each <code class="inline-code">routeInfos</code> item contains <code class="inline-code">from</code>, <code class="inline-code">to</code> and <code class="inline-code">date</code>.</p>
 <p>Request body:</p>
@@ -401,6 +404,7 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <ul>
 <li>A search accepts up to 9 adults and children combined (<code class="inline-code">ADULT</code> + <code class="inline-code">CHILD</code>).</li>
 <li><code class="inline-code">INFANT</code> cannot exceed <code class="inline-code">ADULT</code>.</li>
+<li>There is no separate rule requiring children to be accompanied by an adult count equal to or greater than the number of children.</li>
 <li>When <code class="inline-code">routeInfos</code> is provided, it must contain 2 to 6 legs.</li>
 </ul>
 <p>If a search returns <code class="inline-code">"status": false</code> (even with HTTP 200), check the passenger counts and dates against these limits and quote the response timestamp when contacting support.</p>
@@ -435,6 +439,7 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <p>For a reviewed itinerary:</p>
 <pre><code>{ &quot;reviewId&quot;: &quot;1796022038212_t3m86834x&quot; }</code></pre>
 <p>Alternatively, provide <code class="inline-code">offerIds</code> from search and <code class="inline-code">flowType: &quot;SEARCH&quot;</code>, or a booking <code class="inline-code">bookingId</code> with <code class="inline-code">flowType: &quot;BOOKING_DETAIL&quot;</code>.</p>
+<pre><code>{ &quot;flowType&quot;: &quot;BOOKING_DETAIL&quot;, &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
 <pre><code>{
   &quot;status&quot;: true,
   &quot;message&quot;: &quot;Fare rules fetched successfully&quot;,
@@ -463,10 +468,11 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <p>The example prebooking session has 14 minutes (840 seconds) remaining. The exact validity depends on the review session; use the returned <code class="inline-code">expires_at</code> and <code class="inline-code">remaining_seconds</code> rather than assuming a fixed duration. The public response does not expose <code class="inline-code">base_price</code> or a separate <code class="inline-code">service_fee</code>; <code class="inline-code">total_amount</code> is the amount payable for the prebooking, including the configured commission.</p>
 <h3><code class="inline-code">POST /api/v1/flights/payment/create</code></h3>
 <pre><code>{ &quot;preBookingId&quot;: 443 }</code></pre>
+<p>This endpoint returns HTTP <code class="inline-code">201 Created</code>. The gateway entries are objects, not strings; each includes gateway fee totals.</p>
 <pre><code>{
   &quot;status&quot;: true,
   &quot;message&quot;: &quot;Payment intent created successfully&quot;,
-  &quot;data&quot;: { &quot;pre_booking_id&quot;: 443, &quot;payment_intent_id&quot;: &quot;payment-intent-id&quot;, &quot;confirmation_path&quot;: &quot;/panel/pay/payment-intent-id&quot;, &quot;allowed_gateways&quot;: [&quot;wallet&quot;], &quot;amount_details&quot;: { &quot;total_amount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot;, &quot;currency_symbol&quot;: &quot;₹&quot; }, &quot;expires_at&quot;: &quot;2027-02-10T10:30:00.000Z&quot; }
+  &quot;data&quot;: { &quot;pre_booking_id&quot;: 443, &quot;payment_intent_id&quot;: &quot;payment-intent-id&quot;, &quot;confirmation_path&quot;: &quot;/panel/pay/payment-intent-id&quot;, &quot;allowed_gateways&quot;: [{ &quot;gateway&quot;: &quot;payu&quot;, &quot;with_commission&quot;: { &quot;fee&quot;: 0, &quot;total&quot;: 4195.5 }, &quot;without_commission&quot;: { &quot;fee&quot;: 0, &quot;total&quot;: 3995.5 }, &quot;enabled&quot;: true }, { &quot;gateway&quot;: &quot;phonepe&quot;, &quot;with_commission&quot;: { &quot;fee&quot;: 0, &quot;total&quot;: 4195.5 }, &quot;without_commission&quot;: { &quot;fee&quot;: 0, &quot;total&quot;: 3995.5 }, &quot;enabled&quot;: true }, { &quot;gateway&quot;: &quot;wallet&quot;, &quot;with_commission&quot;: { &quot;fee&quot;: 0, &quot;total&quot;: 4195.5 }, &quot;without_commission&quot;: { &quot;fee&quot;: 0, &quot;total&quot;: 3995.5 }, &quot;enabled&quot;: true }], &quot;amount_details&quot;: { &quot;base_price&quot;: 3995.5, &quot;service_fee&quot;: 200, &quot;total_amount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot;, &quot;currency_symbol&quot;: &quot;₹&quot; }, &quot;expires_at&quot;: &quot;2027-02-10T10:30:00.000Z&quot; }
 }</code></pre>
 <p><code class="inline-code">payment_intent_id</code> is the identifier to pass as <code class="inline-code">payment_session_id</code> in the next payment calls; no separate payment-session ID is generated. The PaymentIntent record has a 30-minute expiry, but this endpoint&#39;s <code class="inline-code">expires_at</code> is the prebooking expiry and can be earlier. Complete payment before the returned timestamp. The one-hour Redis cache lifetime is internal and is not a client validity promise.</p>
 <h3>Instant booking sequence</h3>
@@ -510,8 +516,10 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Hold booking released successfully&quot;, &quot;data&quot;: { &quot;booking_id&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;pnrs&quot;: [&quot;ABC123&quot;] } }</code></pre>
 <h3><code class="inline-code">POST /api/v1/flights/book/details</code></h3>
 <pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
-<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Booking details fetched from records&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;status&quot;: &quot;ON_HOLD&quot;, &quot;paymentStatus&quot;: 0, &quot;holdTill&quot;: &quot;2027-02-10T10:45:00.000Z&quot;, &quot;paymentIntentId&quot;: &quot;payment-intent-id&quot;, &quot;paymentAmount&quot;: &quot;4195.50&quot;, &quot;paymentScope&quot;: &quot;hold_confirm&quot;, &quot;pnr&quot;: &quot;ABC123&quot;, &quot;ticketNumbers&quot;: [], &quot;totalAmount&quot;: 4195.5, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Booking details fetched from records&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;status&quot;: &quot;ON_HOLD&quot;, &quot;paymentStatus&quot;: 0, &quot;holdTill&quot;: &quot;2027-02-10T10:45:00.000Z&quot;, &quot;paymentIntentId&quot;: &quot;payment-intent-id&quot;, &quot;paymentAmount&quot;: &quot;4195.50&quot;, &quot;paymentScope&quot;: &quot;hold_confirm&quot;, &quot;pnr&quot;: &quot;ABC123&quot;, &quot;ticketNumbers&quot;: [], &quot;totalAmount&quot;: &quot;4195.50&quot;, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<p><code class="inline-code">totalAmount</code> and <code class="inline-code">paymentAmount</code> are decimal strings in this response.</p>
 <h3><code class="inline-code">POST /api/v1/flights/book/cancellation-charges</code></h3>
+<p>For <code class="inline-code">CANCELLATION</code> and <code class="inline-code">VOIDED</code>, request a fresh quote first, then submit the matching cancellation request. Missing or stale quotes can be rejected with HTTP 409. <code class="inline-code">FULL_REFUND</code> does not use the quote endpoint: submit it directly to <code class="inline-code">book/cancel</code> with the required <code class="inline-code">remarks</code>.</p>
 <pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;type&quot;: &quot;CANCELLATION&quot; }</code></pre>
 <pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Cancellation charges fetched successfully&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;currency&quot;: &quot;INR&quot;, &quot;trips&quot;: [], &quot;totals&quot;: { &quot;cancellationCharges&quot;: 500, &quot;refundAmount&quot;: 3695.5 } } }</code></pre>
 <h3><code class="inline-code">POST /api/v1/flights/book/cancel</code></h3>
@@ -522,7 +530,22 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <pre><code>{ &quot;status&quot;: true, &quot;cancelled&quot;: true, &quot;pending&quot;: false, &quot;message&quot;: &quot;Booking is cancelled&quot; }</code></pre>
 <h3><code class="inline-code">POST /api/v1/flights/book/addons</code></h3>
 <pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot; }</code></pre>
-<pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Add-on options fetched successfully&quot;, &quot;data&quot;: { &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;seats&quot;: [], &quot;meals&quot;: [], &quot;baggage&quot;: [], &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
+<pre><code>{
+  &quot;status&quot;: true,
+  &quot;message&quot;: &quot;Add-on options fetched successfully&quot;,
+  &quot;data&quot;: {
+    &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;,
+    &quot;currency&quot;: &quot;INR&quot;,
+    &quot;currency_symbol&quot;: &quot;₹&quot;,
+    &quot;seatMap&quot;: { &quot;data&quot;: { &quot;tripSeatMap&quot;: { &quot;tripSeat&quot;: {} } } },
+    &quot;seatMapUnavailableReason&quot;: null,
+    &quot;ssrOptions&quot;: { &quot;404&quot;: { &quot;meals&quot;: [], &quot;baggage&quot;: [], &quot;other&quot;: [] } },
+    &quot;segments&quot;: [{ &quot;segmentId&quot;: &quot;404&quot;, &quot;from&quot;: &quot;DEL&quot;, &quot;to&quot;: &quot;BOM&quot;, &quot;airline&quot;: &quot;SpiceJet&quot;, &quot;airlineCode&quot;: &quot;SG&quot;, &quot;airlineImageUrl&quot;: &quot;/images/airlineImg/SG.png&quot;, &quot;airlineImage&quot;: &quot;/images/airlineImg/SG.png&quot;, &quot;airlineLogo&quot;: &quot;/images/airlineImg/SG.png&quot;, &quot;flightNumber&quot;: &quot;603&quot; }],
+    &quot;travellers&quot;: [{ &quot;id&quot;: &quot;PAX_1&quot;, &quot;firstName&quot;: &quot;Sample&quot;, &quot;lastName&quot;: &quot;Traveller&quot;, &quot;passengerType&quot;: &quot;ADULT&quot;, &quot;isInfant&quot;: false }],
+    &quot;alreadySelected&quot;: []
+  }
+}</code></pre>
+<p><code class="inline-code">ssrOptions</code> is keyed by segment ID; each segment contains meal, baggage and other options. Seat details are under <code class="inline-code">seatMap</code>. If seats are unavailable, inspect <code class="inline-code">seatMapUnavailableReason</code>. Airline image paths are relative and optional; use the airline code/name if you do not have a media base URL.</p>
 <h3><code class="inline-code">POST /api/v1/flights/book/addons/submit</code></h3>
 <pre><code>{ &quot;bookingId&quot;: &quot;LMG-FLT-BOOKING-ID&quot;, &quot;selections&quot;: [{ &quot;segmentId&quot;: &quot;404&quot;, &quot;travellerId&quot;: &quot;PAX_1&quot;, &quot;seatCode&quot;: &quot;12A&quot; }] }</code></pre>
 <pre><code>{ &quot;status&quot;: true, &quot;message&quot;: &quot;Add-on payment intent created&quot;, &quot;data&quot;: { &quot;intentId&quot;: &quot;payment-intent-id&quot;, &quot;allowedGateways&quot;: [&quot;wallet&quot;], &quot;totalAmount&quot;: 450, &quot;currency&quot;: &quot;INR&quot; } }</code></pre>
@@ -546,6 +569,13 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 </ul>
 <h3>Request logs</h3>
 <p><code class="inline-code">GET /api/v1/flight-request-logs</code> returns your own recent flight API calls (identified by your API key, never by a query parameter). Query parameters: <code class="inline-code">status</code>, <code class="inline-code">requestId</code>, <code class="inline-code">path</code>, <code class="inline-code">limit</code> (up to 100) and <code class="inline-code">offset</code>. Request and response bodies are stored masked: only allowlisted diagnostic fields are kept, and personal information, free-text messages, query strings and headers are omitted. A SHA-256 hash and, for keys longer than four characters, the last four characters are retained. In this portal, open <em>My requests</em>.</p>
+<h3>Staging sandbox limitations</h3>
+<ul>
+<li>Sandbox behaviour depends on the airline and test inventory. Some IndiGo test bookings return a mock <code class="inline-code">TESTPNR</code> and no ticket number; cancellation quotes, add-ons and reissue may therefore be unavailable for those records.</li>
+<li>Void is not available for LCC bookings.</li>
+<li>Some Air India staging bookings may issue real e-tickets, while void, reissue and cancellation quotes remain unavailable. Avoid creating Air India bookings in staging unless your Leamigo contact has explicitly approved the test.</li>
+<li>Use the certification process to confirm airline-specific booking, cancellation and reissue coverage. Sandbox results do not guarantee the same behaviour in production.</li>
+</ul>
 <h3>Booking statuses and payment recovery</h3>
 <p>The <code class="inline-code">status</code> field in <code class="inline-code">book/details</code> can include:</p>
 <ul>
