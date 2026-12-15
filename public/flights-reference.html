@@ -23,7 +23,6 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 </style></head><body>
 <header class="cover"><div class="brand">Leamigo · Flights API</div><h1>Client Reference</h1><p>Integration guide for flight search, booking, wallet payment, cancellation and date changes.</p><div class="meta"><span>STAGING</span><span>REST · JSON · HTTPS</span><span>Client integration guide</span></div></header>
 <main><p>This reference covers the flight routes currently mounted under <code class="inline-code">/agent/api/v1/flights</code>. In Swagger, the server base URL already ends in <code class="inline-code">/agent</code> (for example, <code class="inline-code">https://staging.leamigo.com/agent</code>), so the operation path is <code class="inline-code">/api/v1/flights/...</code>; the complete request URL is <code class="inline-code">https://staging.leamigo.com/agent/api/v1/flights/...</code>. Send the Leamigo API key in <code class="inline-code">x-api-key</code> on every request. JSON endpoints use <code class="inline-code">Content-Type: application/json</code>.</p>
-<p>When request logging is enabled for your environment, every response includes an <code class="inline-code">x-request-id</code> header. Quote it when you contact support. See <em>Request logs</em> in the Notes section to list your own recent calls.</p>
 <p>The examples show representative response shapes from the API. Search inventory, fare rules, seat maps, optional booking fields and payment amounts vary by itinerary and account. Empty arrays and objects stand in for variable data. Error response fields can also vary by endpoint; the error below is an example, not a universal schema. Do not use the sample payment or passenger details to make a real booking.</p>
 <p>The current public flight router does not expose a fare-calendar endpoint. The examples below cover the routes currently mounted for client use.</p>
 <h2>Error response example</h2>
@@ -567,8 +566,6 @@ h2, h3, h4 { orphans: 3; widows: 3; }
 <li><code class="inline-code">book/details</code> reads Leamigo&#39;s saved booking record. Pending supplier status reconciliation runs in the background, so the response may not reflect a status change immediately.</li>
 <li>Treat prices and availability as time-sensitive. Review the selected offer before prebooking.</li>
 </ul>
-<h3>Request logs</h3>
-<p><code class="inline-code">GET /api/v1/flight-request-logs</code> returns your own recent flight API calls (identified by your API key, never by a query parameter). Query parameters: <code class="inline-code">status</code>, <code class="inline-code">requestId</code>, <code class="inline-code">path</code>, <code class="inline-code">limit</code> (up to 100) and <code class="inline-code">offset</code>. Request and response bodies are stored masked: only allowlisted diagnostic fields are kept, and personal information, free-text messages, query strings and headers are omitted. A SHA-256 hash and, for keys longer than four characters, the last four characters are retained. In this portal, open <em>My requests</em>.</p>
 <h3>Staging sandbox limitations</h3>
 <ul>
 <li>Sandbox behaviour depends on the airline and test inventory. Some IndiGo test bookings return a mock <code class="inline-code">TESTPNR</code> and no ticket number; cancellation quotes, add-ons and reissue may therefore be unavailable for those records.</li>

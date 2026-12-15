@@ -10,11 +10,6 @@ export async function session() {
   const options: SessionOptions = { password, cookieName: 'leamigo_portal_session', ttl: 8 * 60 * 60, cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' } };
   return getIronSession<Session>(await cookies(), options);
 }
-export async function adminSession() {
-  const password = process.env.SESSION_SECRET;
-  if (!password || password.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters');
-  return getIronSession<{ token?: string }>(await cookies(), { password, cookieName: 'leamigo_admin_log_session', ttl: 60 * 60, cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' } });
-}
 export function sameOrigin(req: NextRequest) {
   const origin = req.headers.get('origin');
   return !!origin && origin === req.nextUrl.origin;
